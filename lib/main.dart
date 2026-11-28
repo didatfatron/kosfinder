@@ -8,14 +8,14 @@ import 'providers/kos_provider.dart';
 import 'repositories/kos_repository.dart';
 import 'services/supabase_kos_service.dart';
 import 'ui/screens/kos_list_screen.dart';
+import 'providers/auth_provider.dart';
+import 'repositories/auth_repository.dart';
+import 'services/supabase_auth_service.dart';
 
 Future<void> initializeSupabase() async {
   final config = SupabaseConfig.fromEnvironment();
 
-  await Supabase.initialize(
-    url: config.url,
-    publishableKey: config.anonKey,
-  );
+  await Supabase.initialize(url: config.url, publishableKey: config.anonKey);
 }
 
 Future<void> main() async {
@@ -27,11 +27,14 @@ Future<void> main() async {
     KosFinderApp(
       isSupabaseInitialized: true,
       providers: [
+        ChangeNotifierProvider<AuthProvider>(
+          create: (_) => AuthProvider(
+            AuthRepository(SupabaseAuthService(Supabase.instance.client)),
+          ),
+        ),
         ChangeNotifierProvider<KosProvider>(
           create: (_) => KosProvider(
-            KosRepository(
-              SupabaseKosService(Supabase.instance.client),
-            ),
+            KosRepository(SupabaseKosService(Supabase.instance.client)),
           )..loadKos(),
         ),
       ],
@@ -41,9 +44,7 @@ Future<void> main() async {
 }
 
 class AppBootstrapState {
-  const AppBootstrapState({
-    required this.isSupabaseInitialized,
-  });
+  const AppBootstrapState({required this.isSupabaseInitialized});
 
   final bool isSupabaseInitialized;
 }
@@ -75,9 +76,7 @@ class KosFinderApp extends StatelessWidget {
         title: 'KosFinder',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.teal,
-          ),
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
           useMaterial3: true,
         ),
         home: home ?? const _BootstrapHomeScreen(),
@@ -92,12 +91,8 @@ class _BootstrapHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('KosFinder'),
-      ),
-      body: const Center(
-        child: Text('KosFinder'),
-      ),
+      appBar: AppBar(title: const Text('KosFinder')),
+      body: const Center(child: Text('KosFinder')),
     );
   }
 }
