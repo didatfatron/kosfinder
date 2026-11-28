@@ -1,10 +1,13 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/supabase_config.dart';
+import 'providers/kos_provider.dart';
+import 'repositories/kos_repository.dart';
+import 'services/supabase_kos_service.dart';
+import 'ui/screens/kos_list_screen.dart';
 
 Future<void> initializeSupabase() async {
   final config = SupabaseConfig.fromEnvironment();
@@ -21,7 +24,19 @@ Future<void> main() async {
   await initializeSupabase();
 
   runApp(
-    const KosFinderApp(isSupabaseInitialized: true),
+    KosFinderApp(
+      isSupabaseInitialized: true,
+      providers: [
+        ChangeNotifierProvider<KosProvider>(
+          create: (_) => KosProvider(
+            KosRepository(
+              SupabaseKosService(Supabase.instance.client),
+            ),
+          )..loadKos(),
+        ),
+      ],
+      home: const KosListScreen(),
+    ),
   );
 }
 
