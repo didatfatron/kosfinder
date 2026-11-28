@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/supabase_config.dart';
 import 'providers/kos_provider.dart';
+import 'providers/owner_kos_provider.dart';
 import 'repositories/kos_repository.dart';
 import 'services/supabase_kos_service.dart';
 import 'ui/screens/kos_list_screen.dart';
@@ -36,6 +37,14 @@ Future<void> main() async {
           create: (_) => KosProvider(
             KosRepository(SupabaseKosService(Supabase.instance.client)),
           )..loadKos(),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, OwnerKosProvider>(
+          create: (context) => OwnerKosProvider(
+            KosRepository(SupabaseKosService(Supabase.instance.client)),
+            ownerId: context.read<AuthProvider>().userId,
+          ),
+          update: (_, authProvider, ownerKosProvider) =>
+              ownerKosProvider!..setOwnerId(authProvider.userId),
         ),
       ],
       home: const KosListScreen(),
