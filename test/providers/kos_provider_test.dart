@@ -41,6 +41,27 @@ class FakeKosService implements KosService {
 
     return detailData!;
   }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchKosByOwner(String ownerId) async {
+    return [];
+  }
+
+  @override
+  Future<Map<String, dynamic>> insertKos(Map<String, dynamic> data) async {
+    return data;
+  }
+
+  @override
+  Future<Map<String, dynamic>> updateKos(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
+    return data;
+  }
+
+  @override
+  Future<void> deleteKos(String id) async {}
 }
 
 void main() {

@@ -7,9 +7,24 @@ import 'package:kosfinder/services/supabase_kos_service.dart';
 
 class FakeSupabaseKosService implements KosService {
   List<Map<String, dynamic>> kosData = [];
+  List<Map<String, dynamic>> ownerKosData = [];
+
   Map<String, dynamic>? detailData;
+  Map<String, dynamic>? insertedData;
+  Map<String, dynamic>? updatedData;
+
   Object? error;
+  Object? updateError;
+  Object? deleteError;
+
   KosFilterModel? receivedFilter;
+  String? receivedOwnerId;
+  String? receivedKosId;
+
+  Map<String, dynamic>? receivedInsertData;
+  Map<String, dynamic>? receivedUpdateData;
+
+  bool deleteCalled = false;
 
   @override
   Future<List<Map<String, dynamic>>> fetchKosList({
@@ -31,6 +46,55 @@ class FakeSupabaseKosService implements KosService {
     }
 
     return detailData!;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchKosByOwner(String ownerId) async {
+    receivedOwnerId = ownerId;
+
+    if (error != null) throw error!;
+
+    return ownerKosData;
+  }
+
+  @override
+  Future<Map<String, dynamic>> insertKos(Map<String, dynamic> data) async {
+    if (error != null) throw error!;
+
+    receivedInsertData = data;
+
+    if (insertedData == null) {
+      throw Exception('Insert gagal');
+    }
+
+    return insertedData!;
+  }
+
+  @override
+  Future<Map<String, dynamic>> updateKos(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
+    receivedKosId = id;
+    receivedUpdateData = data;
+
+    if (updateError != null) throw updateError!;
+    if (error != null) throw error!;
+
+    if (updatedData == null) {
+      throw const AppException.authorization();
+    }
+
+    return updatedData!;
+  }
+
+  @override
+  Future<void> deleteKos(String id) async {
+    receivedKosId = id;
+    deleteCalled = true;
+
+    if (deleteError != null) throw deleteError!;
+    if (error != null) throw error!;
   }
 }
 
@@ -114,11 +178,109 @@ void main() {
       expect(result.area, 'Denpasar');
     });
 
+    test('mengambil daftar kos berdasarkan pemilik', () async {
+      service.ownerKosData = [sampleKos];
+
+      final result = await repository.fetchKosByOwner('owner-001');
+
+      expect(service.receivedOwnerId, 'owner-001');
+      expect(result, hasLength(1));
+      expect(result.first.nama, 'Kos Melati');
+    });
+
+    test('mengembalikan daftar kosong untuk pemilik tanpa kos', () async {
+      service.ownerKosData = [];
+
+      final result = await repository.fetchKosByOwner('owner-001');
+
+      expect(result, isEmpty);
+    });
+
+    test('menambahkan kos dan mengembalikan KosModel', () async {
+      service.insertedData = sampleKos;
+
+      final result = await repository.insertKos({
+        'nama': 'Kos Melati',
+        'owner_id': 'owner-001',
+      });
+
+      expect(service.receivedInsertData?['nama'], 'Kos Melati');
+      expect(result, isA<KosModel>());
+      expect(result.id, 'kos-001');
+    });
+
+    test('mengubah kos dan mengembalikan KosModel', () async {
+      service.updatedData = {...sampleKos, 'nama': 'Kos Melati Baru'};
+
+      final result = await repository.updateKos('kos-001', {
+        'nama': 'Kos Melati Baru',
+      });
+
+      expect(service.receivedKosId, 'kos-001');
+      expect(service.receivedUpdateData?['nama'], 'Kos Melati Baru');
+      expect(result.nama, 'Kos Melati Baru');
+    });
+
+    test(
+      'memetakan update tanpa baris terdampak menjadi authorization',
+      () async {
+        service.updatedData = null;
+
+        await expectLater(
+          repository.updateKos('kos-milik-orang-lain', {'nama': 'Kos Baru'}),
+          throwsA(
+            isA<AppException>().having(
+              (error) => error.category,
+              'category',
+              AppErrorCategory.authorization,
+            ),
+          ),
+        );
+      },
+    );
+
+    test('menghapus kos melalui service', () async {
+      await repository.deleteKos('kos-001');
+
+      expect(service.receivedKosId, 'kos-001');
+      expect(service.deleteCalled, isTrue);
+    });
+
+    test('mempertahankan error authorization saat delete', () async {
+      service.deleteError = const AppException.authorization();
+
+      await expectLater(
+        repository.deleteKos('kos-milik-orang-lain'),
+        throwsA(
+          isA<AppException>().having(
+            (error) => error.category,
+            'category',
+            AppErrorCategory.authorization,
+          ),
+        ),
+      );
+    });
+
     test('memetakan kegagalan koneksi menjadi AppException network', () async {
       service.error = Exception('Connection refused');
 
       await expectLater(
         repository.getKosList(),
+        throwsA(
+          isA<AppException>().having(
+            (error) => error.category,
+            'category',
+            AppErrorCategory.network,
+          ),
+        ),
+      );
+    });
+
+    test('memetakan error koneksi pada operasi pemilik', () async {
+      service.error = Exception('Connection refused');
+
+      await expectLater(
+        repository.fetchKosByOwner('owner-001'),
         throwsA(
           isA<AppException>().having(
             (error) => error.category,
