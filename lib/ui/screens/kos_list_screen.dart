@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/view_state.dart';
 import '../../providers/kos_provider.dart';
+import 'kos_detail_screen.dart';
 import '../widgets/empty_state_widget.dart';
 import '../widgets/error_state_widget.dart';
 import '../widgets/kos_card_widget.dart';
@@ -35,8 +37,21 @@ class KosListScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(16),
                   itemCount: provider.kosList.length,
                   itemBuilder: (context, index) {
-                    return KosCardWidget(
-                      kos: provider.kosList[index],
+                    final kos = provider.kosList[index];
+
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => KosDetailScreen(
+                              kosId: kos.id,
+                            ),
+                          ),
+                        );
+                      },
+                      child: KosCardWidget(kos: kos),
                     );
                   },
                 ),
