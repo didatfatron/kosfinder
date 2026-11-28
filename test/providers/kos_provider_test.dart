@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kosfinder/models/kos_filter_model.dart';
 import 'package:kosfinder/core/constants/view_state.dart';
 import 'package:kosfinder/providers/kos_provider.dart';
 import 'package:kosfinder/repositories/kos_repository.dart';
 import 'package:kosfinder/services/supabase_kos_service.dart';
-
 
 class FakeKosService implements KosService {
   List<Map<String, dynamic>> kosData = [];
@@ -15,7 +15,9 @@ class FakeKosService implements KosService {
   Completer<List<Map<String, dynamic>>>? listCompleter;
 
   @override
-  Future<List<Map<String, dynamic>>> fetchKosList() async {
+  Future<List<Map<String, dynamic>>> fetchKosList({
+    KosFilterModel? filter,
+  }) async {
     if (listCompleter != null) {
       return listCompleter!.future;
     }

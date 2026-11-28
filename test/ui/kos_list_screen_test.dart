@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:kosfinder/models/kos_filter_model.dart';
 import 'package:kosfinder/providers/kos_provider.dart';
 import 'package:kosfinder/repositories/kos_repository.dart';
 import 'package:kosfinder/services/supabase_kos_service.dart';
@@ -14,7 +15,9 @@ class FakeKosService implements KosService {
   Completer<List<Map<String, dynamic>>>? completer;
 
   @override
-  Future<List<Map<String, dynamic>>> fetchKosList() async {
+  Future<List<Map<String, dynamic>>> fetchKosList({
+    KosFilterModel? filter,
+  }) async {
     if (completer != null) {
       return completer!.future;
     }
@@ -53,9 +56,7 @@ Map<String, dynamic> sampleKos() {
 Widget createTestApp(KosProvider provider) {
   return ChangeNotifierProvider<KosProvider>.value(
     value: provider,
-    child: const MaterialApp(
-      home: KosListScreen(),
-    ),
+    child: const MaterialApp(home: KosListScreen()),
   );
 }
 
@@ -102,8 +103,7 @@ void main() {
     expect(find.text('Rp750.000/bulan'), findsOneWidget);
   });
 
-  testWidgets('menampilkan empty state ketika tidak ada data',
-      (tester) async {
+  testWidgets('menampilkan empty state ketika tidak ada data', (tester) async {
     service.kosData = [];
 
     await tester.pumpWidget(createTestApp(provider));
@@ -114,8 +114,7 @@ void main() {
     expect(find.text('Belum ada kos tersedia'), findsOneWidget);
   });
 
-  testWidgets('menampilkan error dan dapat mencoba lagi',
-      (tester) async {
+  testWidgets('menampilkan error dan dapat mencoba lagi', (tester) async {
     service.error = Exception('Connection failed');
 
     await tester.pumpWidget(createTestApp(provider));

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kosfinder/core/errors/app_exception.dart';
+import 'package:kosfinder/models/kos_filter_model.dart';
 import 'package:kosfinder/models/kos_model.dart';
 import 'package:kosfinder/repositories/kos_repository.dart';
 import 'package:kosfinder/services/supabase_kos_service.dart';
@@ -8,19 +9,27 @@ class FakeSupabaseKosService implements KosService {
   List<Map<String, dynamic>> kosData = [];
   Map<String, dynamic>? detailData;
   Object? error;
+  KosFilterModel? receivedFilter;
 
   @override
-  Future<List<Map<String, dynamic>>> fetchKosList() async {
+  Future<List<Map<String, dynamic>>> fetchKosList({
+    KosFilterModel? filter,
+  }) async {
+    receivedFilter = filter;
+
     if (error != null) throw error!;
+
     return kosData;
   }
 
   @override
   Future<Map<String, dynamic>> fetchKosById(String id) async {
     if (error != null) throw error!;
+
     if (detailData == null) {
       throw Exception('Data tidak ditemukan');
     }
+
     return detailData!;
   }
 }
@@ -68,6 +77,31 @@ void main() {
       final result = await repository.getKosList();
 
       expect(result, isEmpty);
+    });
+
+    test('meneruskan filter kata kunci ke service', () async {
+      const filter = KosFilterModel(keyword: 'Denpasar');
+
+      await repository.getKosList(filter: filter);
+
+      expect(service.receivedFilter?.keyword, 'Denpasar');
+    });
+
+    test('meneruskan batas harga ke service', () async {
+      const filter = KosFilterModel(minPrice: 500000, maxPrice: 1500000);
+
+      await repository.getKosList(filter: filter);
+
+      expect(service.receivedFilter?.minPrice, 500000);
+      expect(service.receivedFilter?.maxPrice, 1500000);
+    });
+
+    test('meneruskan beberapa fasilitas ke service', () async {
+      const filter = KosFilterModel(facilities: ['Wi-Fi', 'AC', 'parkir']);
+
+      await repository.getKosList(filter: filter);
+
+      expect(service.receivedFilter?.facilities, ['Wi-Fi', 'AC', 'parkir']);
     });
 
     test('mengambil detail kos berdasarkan ID', () async {

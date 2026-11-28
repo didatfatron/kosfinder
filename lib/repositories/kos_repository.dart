@@ -1,4 +1,5 @@
 import '../core/errors/app_exception.dart';
+import '../models/kos_filter_model.dart';
 import '../models/kos_model.dart';
 import '../services/supabase_kos_service.dart';
 
@@ -7,9 +8,10 @@ class KosRepository {
 
   final KosService _service;
 
-  Future<List<KosModel>> getKosList() async {
+  Future<List<KosModel>> getKosList({KosFilterModel? filter}) async {
     try {
-      final response = await _service.fetchKosList();
+      final response = await _service.fetchKosList(filter: filter);
+
       return response.map(KosModel.fromJson).toList();
     } catch (error) {
       throw _mapException(error);
@@ -19,6 +21,7 @@ class KosRepository {
   Future<KosModel> getKosById(String id) async {
     try {
       final response = await _service.fetchKosById(id);
+
       return KosModel.fromJson(response);
     } catch (error) {
       throw _mapException(error);

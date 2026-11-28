@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import 'package:kosfinder/models/kos_filter_model.dart';
 import 'package:kosfinder/providers/kos_provider.dart';
 import 'package:kosfinder/repositories/kos_repository.dart';
 import 'package:kosfinder/services/supabase_kos_service.dart';
@@ -27,7 +27,9 @@ class FakeKosService implements KosService {
   };
 
   @override
-  Future<List<Map<String, dynamic>>> fetchKosList() async {
+  Future<List<Map<String, dynamic>>> fetchKosList({
+    KosFilterModel? filter,
+  }) async {
     return [];
   }
 
@@ -46,9 +48,7 @@ class FakeKosService implements KosService {
 Widget createTestApp(KosProvider provider) {
   return ChangeNotifierProvider<KosProvider>.value(
     value: provider,
-    child: const MaterialApp(
-      home: KosDetailScreen(kosId: 'kos-1'),
-    ),
+    child: const MaterialApp(home: KosDetailScreen(kosId: 'kos-1')),
   );
 }
 
