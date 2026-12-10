@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/view_state.dart';
+import '../../models/kos_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/owner_kos_provider.dart';
 import '../widgets/kos_card_widget.dart';
 import 'kos_list_screen.dart';
+import 'owner_kos_form_screen.dart';
 
 class OwnerKosListScreen extends StatefulWidget {
   const OwnerKosListScreen({super.key});
@@ -98,11 +100,9 @@ class _OwnerKosListScreenState extends State<OwnerKosListScreen> {
     );
   }
 
-  void _showFormNotice(String action) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Form $action kos akan tersedia pada tahap T-18.'),
-      ),
+  Future<void> _openKosForm({KosModel? kos}) async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => OwnerKosFormScreen(kos: kos)),
     );
   }
 
@@ -122,7 +122,7 @@ class _OwnerKosListScreenState extends State<OwnerKosListScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('owner-add-kos-button'),
-        onPressed: () => _showFormNotice('tambah'),
+        onPressed: () => _openKosForm(),
         icon: const Icon(Icons.add),
         label: const Text('Tambah Kos'),
       ),
@@ -154,7 +154,7 @@ class _OwnerKosListScreenState extends State<OwnerKosListScreen> {
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed: () => _showFormNotice('tambah'),
+                        onPressed: () => _openKosForm(),
                         icon: const Icon(Icons.add),
                         label: const Text('Tambah Kos'),
                       ),
@@ -215,7 +215,7 @@ class _OwnerKosListScreenState extends State<OwnerKosListScreen> {
                             children: [
                               TextButton.icon(
                                 key: ValueKey('edit-kos-${kos.id}'),
-                                onPressed: () => _showFormNotice('ubah'),
+                                onPressed: () => _openKosForm(kos: kos),
                                 icon: const Icon(Icons.edit_outlined),
                                 label: const Text('Ubah'),
                               ),
