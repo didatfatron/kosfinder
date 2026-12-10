@@ -9,6 +9,7 @@ import '../widgets/error_state_widget.dart';
 import '../widgets/kos_card_widget.dart';
 import '../widgets/kos_filter_widget.dart';
 import 'kos_detail_screen.dart';
+import 'owner_auth_screen.dart';
 
 class KosListScreen extends StatefulWidget {
   const KosListScreen({super.key});
@@ -84,6 +85,21 @@ class _KosListScreenState extends State<KosListScreen> {
           'KosFinder',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          TextButton.icon(
+            key: const ValueKey('owner-account-button'),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const OwnerAuthScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.person_outline),
+            label: const Text('Pemilik'),
+          ),
+        ],
       ),
       body: Consumer<KosProvider>(
         builder: (context, provider, child) {

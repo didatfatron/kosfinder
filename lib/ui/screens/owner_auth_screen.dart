@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import 'owner_kos_list_screen.dart';
 
 class OwnerAuthScreen extends StatefulWidget {
   const OwnerAuthScreen({super.key});
@@ -45,15 +46,19 @@ class _OwnerAuthScreenState extends State<OwnerAuthScreen> {
     if (!mounted) return;
 
     if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _isLogin
-                ? 'Login berhasil.'
-                : 'Registrasi berhasil. Silakan lanjutkan.',
+      if (authProvider.isAuthenticated) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => const OwnerKosListScreen()),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Registrasi berhasil. Silakan verifikasi email lalu login.',
+            ),
           ),
-        ),
-      );
+        );
+      }
     }
   }
 

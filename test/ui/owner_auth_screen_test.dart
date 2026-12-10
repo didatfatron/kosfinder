@@ -5,6 +5,10 @@ import 'package:provider/provider.dart';
 import 'package:kosfinder/core/errors/app_exception.dart';
 import 'package:kosfinder/providers/auth_provider.dart';
 import 'package:kosfinder/repositories/auth_repository.dart';
+import 'package:kosfinder/repositories/kos_repository.dart';
+import 'package:kosfinder/providers/owner_kos_provider.dart';
+import 'package:kosfinder/models/kos_filter_model.dart';
+import 'package:kosfinder/services/supabase_kos_service.dart';
 import 'package:kosfinder/services/supabase_auth_service.dart';
 import 'package:kosfinder/ui/screens/owner_auth_screen.dart';
 
@@ -46,9 +50,45 @@ class FakeAuthService implements AuthService {
   Future<Map<String, dynamic>?> fetchCurrentProfile() async => null;
 }
 
+class FakeKosService implements KosService {
+  @override
+  Future<List<Map<String, dynamic>>> fetchKosList({
+    KosFilterModel? filter,
+  }) async => [];
+
+  @override
+  Future<Map<String, dynamic>> fetchKosById(String id) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchKosByOwner(String ownerId) async =>
+      [];
+
+  @override
+  Future<Map<String, dynamic>> insertKos(Map<String, dynamic> data) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Map<String, dynamic>> updateKos(
+    String id,
+    Map<String, dynamic> data,
+  ) async => throw UnimplementedError();
+
+  @override
+  Future<void> deleteKos(String id) async => throw UnimplementedError();
+}
+
 Widget createTestApp(AuthProvider provider) {
-  return ChangeNotifierProvider<AuthProvider>.value(
-    value: provider,
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(value: provider),
+      ChangeNotifierProvider<OwnerKosProvider>(
+        create: (_) => OwnerKosProvider(
+          KosRepository(FakeKosService()),
+          ownerId: 'owner-001',
+        )..loadKos(),
+      ),
+    ],
     child: const MaterialApp(home: OwnerAuthScreen()),
   );
 }
@@ -118,10 +158,7 @@ void main() {
 
       expect(service.registeredEmail, 'pemilik@example.com');
       expect(provider.isAuthenticated, isTrue);
-      expect(
-        find.text('Registrasi berhasil. Silakan lanjutkan.'),
-        findsOneWidget,
-      );
+      expect(find.text('Kelola Kos Saya'), findsOneWidget);
     });
 
     testWidgets('login berhasil', (tester) async {
@@ -141,7 +178,7 @@ void main() {
 
       expect(service.signedInEmail, 'pemilik@example.com');
       expect(provider.isAuthenticated, isTrue);
-      expect(find.text('Login berhasil.'), findsOneWidget);
+      expect(find.text('Kelola Kos Saya'), findsOneWidget);
     });
 
     testWidgets('menampilkan error kredensial salah', (tester) async {
@@ -194,7 +231,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(provider.isAuthenticated, isTrue);
-      expect(find.text('Login berhasil.'), findsOneWidget);
+      expect(find.text('Kelola Kos Saya'), findsOneWidget);
     });
   });
 }
